@@ -1,0 +1,20 @@
+// Power BI Desktop. Create each measure separately in the Buyers table.
+Eligible = COUNTROWS(Buyers)
+
+Returned 30 = SUM(Buyers[back30])
+
+Returned 60 = SUM(Buyers[back60])
+
+Returned 90 = SUM(Buyers[back90])
+
+Inactive 90 = [Eligible] - [Returned 90]
+
+Inactive Share = DIVIDE([Inactive 90], [Eligible])
+
+Prior Gross = SUM(Buyers[gross_gbp])
+
+Inactive Prior Gross = CALCULATE([Prior Gross], KEEPFILTERS(Buyers[back90] = 0))
+
+Median Spend = MEDIAN(Buyers[gross_gbp])
+
+Inactive Contribution = DIVIDE([Inactive 90], CALCULATE([Inactive 90], ALLSELECTED(Buyers[segment], Buyers[recency])))

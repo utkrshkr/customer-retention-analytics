@@ -1,5 +1,6 @@
 """Run from any directory with Python. Data dates are as supplied."""
-from datetime import date, timedelta
+from datetime import timedelta
+from study import CUTOFF, WINDOWS, boundaries
 from pathlib import Path
 from urllib.request import urlopen
 from zipfile import ZipFile
@@ -42,16 +43,19 @@ orders.purchased = orders.purchased.dt.strftime('%Y-%m-%d')
 orders.gbp = orders.gbp.round(2)
 assert orders.invoice.is_unique
 orders.to_csv(out/'orders.csv',index=False)
-# All predictors precede September. Only later invoices define the outcome.
-prior = orders[orders.purchased < '2011-09-01']
+# Derive all boundaries once. Reject cutoffs without complete observation.
+start, recent, cutoff, stop90 = boundaries(CUTOFF)
+if start < orders.purchased.min() or stop90 > orders.purchased.max():
+    raise ValueError('Incomplete history or follow-up')
+prior = orders[orders.purchased < cutoff]
 base = prior.groupby('buyer').agg(last_day=('purchased','max'),invoices=('invoice','size'),gross_gbp=('gbp','sum'))
-base = base[base.last_day >= '2011-06-03'].copy()
-base['gap_days'] = (pd.Timestamp('2011-09-01') - pd.to_datetime(base.last_day)).dt.days
+base = base[base.last_day >= start].copy()
+base['gap_days'] = (pd.Timestamp(cutoff) - pd.to_datetime(base.last_day)).dt.days
 base['segment'] = base.invoices.gt(1).map({True:'Repeat',False:'Single'})
 base['recency'] = base.gap_days.le(30).map({True:'01-30 days',False:'31-90 days'})
-for days in (30,60,90):
-    stop = (date(2011, 9, 1) + timedelta(days=days)).isoformat()
-    future = orders[(orders.purchased >= '2011-09-01') & (orders.purchased < stop)]
+for days in WINDOWS:
+    stop = (CUTOFF + timedelta(days=days)).isoformat()
+    future = orders[(orders.purchased >= cutoff) & (orders.purchased < stop)]
     base[f'back{days}'] = base.index.isin(future.buyer).astype(int)
 assert (base.back30 <= base.back60).all() and (base.back60 <= base.back90).all()
 base.gross_gbp = base.gross_gbp.round(2)
@@ -62,12 +66,15 @@ summary['inactive_pct'] = (100*summary.inactive/summary.buyers).round(2)
 summary.round(2).to_csv(out/'segments.csv',index=False)
 print(summary.to_string(index=False))
 print(f'Qualifying invoices: {len(orders):,} | Eligible buyers: {len(base):,}')
-for days in (30, 60, 90):
+for days in WINDOWS:
     returned = int(base[f'back{days}'].sum())
     inactive = len(base) - returned
     print(f'{days} days: {returned:,} returned, {inactive:,} inactive ({inactive / len(base):.2%})')
 with sqlite3.connect(':memory:') as conn:
     orders.to_sql('retail_orders',conn,index=False)
+    params = pd.DataFrame([boundaries(CUTOFF)],columns=['start_day','recent_day','cutoff_day','stop_day'])
+    params.to_csv(out/'settings.csv',index=False)
+    params.to_sql('study_settings',conn,index=False)
     check = pd.read_sql((root/'sql'/'segments.sql').read_text(),conn)
-    pd.testing.assert_frame_equal(summary[check.columns],check,check_dtype=False,atol=0.01)
+    pd.testing.assert_frame_equal(summary[check.columns],check,check_dtype=False,rtol=0,atol=0.00001)
 print('SQL totals agree with pandas.')

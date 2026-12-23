@@ -1,13 +1,13 @@
 WITH history AS (
  SELECT buyer, MAX(purchased) AS last_day, COUNT(*) AS invoices, SUM(gbp) AS gross_gbp
- FROM retail_orders WHERE purchased < '2011-09-01'
- GROUP BY buyer HAVING MAX(purchased) >= '2011-06-03'
+ FROM retail_orders WHERE purchased < (SELECT cutoff_day FROM study_settings)
+ GROUP BY buyer HAVING MAX(purchased) >= (SELECT start_day FROM study_settings)
 ), later AS (
  SELECT DISTINCT buyer FROM retail_orders
- WHERE purchased >= '2011-09-01' AND purchased < '2011-11-30'
+ WHERE purchased >= (SELECT cutoff_day FROM study_settings) AND purchased < (SELECT stop_day FROM study_settings)
 ), labeled AS (
  SELECT CASE WHEN h.invoices > 1 THEN 'Repeat' ELSE 'Single' END AS segment,
- CASE WHEN h.last_day >= '2011-08-02' THEN '01-30 days' ELSE '31-90 days' END AS recency,
+ CASE WHEN h.last_day >= (SELECT recent_day FROM study_settings) THEN '01-30 days' ELSE '31-90 days' END AS recency,
  h.gross_gbp, CASE WHEN l.buyer IS NULL THEN 0 ELSE 1 END AS came_back
  FROM history h LEFT JOIN later l ON h.buyer = l.buyer
 )
