@@ -1,0 +1,5 @@
+segment,recency,buyers,returns90,gross_gbp,inactive,inactive_pct
+Repeat,01-30 days,763,615,3102833.75,148,19.4
+Repeat,31-90 days,718,501,1114611.65,217,30.22
+Single,01-30 days,149,68,65358.05,81,54.36
+Single,31-90 days,293,126,105573.78,167,57.0

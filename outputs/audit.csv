@@ -1,0 +1,7 @@
+check_name,lines
+raw,541909
+missing_id,135080
+known_id_cancellations,8905
+remaining_nonpositive,40
+eligible_lines,397884
+exact_repeats_retained,5192
