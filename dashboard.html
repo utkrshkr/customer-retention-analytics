@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retail | Return visits</title><style>
+body{margin:5% auto;padding:0 5%;max-width:880px;background:#f4f5ef;color:#163b39;font:16px/1.5 system-ui}
+h1{font: bold clamp(31px,5vw,54px)/1.12 Georgia;margin:12px 0}small{letter-spacing:2px;font-weight:700}
+button{font:inherit;padding:7px 14px;border-radius:25px;border:1px solid #245751;background:transparent;cursor:pointer;color:inherit}
+button[aria-pressed=true]{background:#174842;color:white}
+article{background:white;padding:4%;margin:22px 0;border-radius:16px}strong{font-size:32px;display:block}
+section{display:flex;flex-wrap:wrap;gap:6%;padding-bottom:20px}p{color:#466460}
+.row{padding:12px 0;border-top:1px solid #ddd}i{display:block;background:#14796c;height:10px;border-radius:5px}
+.track{background:#e9eee7;margin:9px 0;border-radius:5px}b{color:#913b19}
+</style><small>RETAIL ANALYTICS &nbsp; / &nbsp; 01 SEP 2011</small><h1>Who stopped buying?</h1>
+<p>Buyers active in the prior 90 days. Choose how long to wait for another purchase.</p><button aria-pressed="false" onclick="show(30,this)">30 days</button> <button aria-pressed="false" onclick="show(60,this)">60 days</button> <button aria-pressed="true" onclick="show(90,this)">90 days</button> <article id="d30" hidden><section>
+    <div>Eligible<strong>1,923</strong></div><div>No purchase<strong>1,195</strong></div>
+    <div>Inactive share<strong>62.14%</strong></div></section>
+    <small>INACTIVITY RATE BY GROUP</small><div class="row">Repeat · 01-30 days since purchase<div class="track"><i style="width:49.2792%"></i></div><b>49.28%</b> &nbsp; 376 of 763 buyers inactive</div><div class="row">Repeat · 31-90 days since purchase<div class="track"><i style="width:63.9276%"></i></div><b>63.93%</b> &nbsp; 459 of 718 buyers inactive</div><div class="row">Single · 01-30 days since purchase<div class="track"><i style="width:80.5369%"></i></div><b>80.54%</b> &nbsp; 120 of 149 buyers inactive</div><div class="row">Single · 31-90 days since purchase<div class="track"><i style="width:81.9113%"></i></div><b>81.91%</b> &nbsp; 240 of 293 buyers inactive</div></article><article id="d60" hidden><section>
+    <div>Eligible<strong>1,923</strong></div><div>No purchase<strong>846</strong></div>
+    <div>Inactive share<strong>43.99%</strong></div></section>
+    <small>INACTIVITY RATE BY GROUP</small><div class="row">Repeat · 01-30 days since purchase<div class="track"><i style="width:30.7995%"></i></div><b>30.80%</b> &nbsp; 235 of 763 buyers inactive</div><div class="row">Repeat · 31-90 days since purchase<div class="track"><i style="width:43.0362%"></i></div><b>43.04%</b> &nbsp; 309 of 718 buyers inactive</div><div class="row">Single · 01-30 days since purchase<div class="track"><i style="width:67.7852%"></i></div><b>67.79%</b> &nbsp; 101 of 149 buyers inactive</div><div class="row">Single · 31-90 days since purchase<div class="track"><i style="width:68.6007%"></i></div><b>68.60%</b> &nbsp; 201 of 293 buyers inactive</div></article><article id="d90" ><section>
+    <div>Eligible<strong>1,923</strong></div><div>No purchase<strong>613</strong></div>
+    <div>Inactive share<strong>31.88%</strong></div></section>
+    <small>INACTIVITY RATE BY GROUP</small><div class="row">Repeat · 01-30 days since purchase<div class="track"><i style="width:19.3971%"></i></div><b>19.40%</b> &nbsp; 148 of 763 buyers inactive</div><div class="row">Repeat · 31-90 days since purchase<div class="track"><i style="width:30.2228%"></i></div><b>30.22%</b> &nbsp; 217 of 718 buyers inactive</div><div class="row">Single · 01-30 days since purchase<div class="track"><i style="width:54.3624%"></i></div><b>54.36%</b> &nbsp; 81 of 149 buyers inactive</div><div class="row">Single · 31-90 days since purchase<div class="track"><i style="width:56.9966%"></i></div><b>57.00%</b> &nbsp; 167 of 293 buyers inactive</div></article><p>Single = one observed invoice before September. Repeat = two or more. Inactivity describes the selected window only.</p>
+<p>Source · D. Chen, UCI Online Retail, CC BY 4.0 · Filtered and aggregated. See README for exclusions.</p>
+<script>function show(n,b){document.querySelectorAll('article').forEach(a=>a.hidden=a.id!=='d'+n);document.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}</script>
