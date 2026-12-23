@@ -4,7 +4,7 @@
 
 ![Repeat buyers last seen 31–90 days earlier had the most inactive buyers, while single-invoice buyers in that interval had the highest rate.](docs/retention.svg)
 
-[Download project](https://github.com/utkrshkr/customer-retention-analytics/archive/refs/heads/main.zip) · [Run the analysis](docs/RUN.md) · [Monthly cohorts](outputs/cohorts.csv) · [Validation](PROGRESS.md)
+[Download project](https://github.com/utkrshkr/customer-retention-analytics/archive/refs/heads/project/retention.zip) · [Run the analysis](docs/RUN.md) · [Monthly cohorts](outputs/cohorts.csv) · [Validation](PROGRESS.md)
 
 ## What changes the decision?
 
