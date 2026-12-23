@@ -1,4 +1,5 @@
-"""Run from any directory with Python 3.11. Data dates are as supplied."""
+"""Run from any directory with Python. Data dates are as supplied."""
+from datetime import date, timedelta
 from pathlib import Path
 from urllib.request import urlopen
 from zipfile import ZipFile
@@ -49,7 +50,7 @@ base['gap_days'] = (pd.Timestamp('2011-09-01') - pd.to_datetime(base.last_day)).
 base['segment'] = base.invoices.gt(1).map({True:'Repeat',False:'Single'})
 base['recency'] = base.gap_days.le(30).map({True:'01-30 days',False:'31-90 days'})
 for days in (30,60,90):
-    stop = (pd.Timestamp('2011-09-01')+pd.Timedelta(days=days)).strftime('%Y-%m-%d')
+    stop = (date(2011, 9, 1) + timedelta(days=days)).isoformat()
     future = orders[(orders.purchased >= '2011-09-01') & (orders.purchased < stop)]
     base[f'back{days}'] = base.index.isin(future.buyer).astype(int)
 assert (base.back30 <= base.back60).all() and (base.back60 <= base.back90).all()
@@ -59,7 +60,12 @@ summary = base.groupby(['segment','recency']).agg(buyers=('back90','size'),retur
 summary['inactive'] = summary.buyers-summary.returns90
 summary['inactive_pct'] = (100*summary.inactive/summary.buyers).round(2)
 summary.round(2).to_csv(out/'segments.csv',index=False)
-print(summary.to_string(index=False),len(orders),len(base),base[['back30','back60','back90']].sum())
+print(summary.to_string(index=False))
+print(f'Qualifying invoices: {len(orders):,} | Eligible buyers: {len(base):,}')
+for days in (30, 60, 90):
+    returned = int(base[f'back{days}'].sum())
+    inactive = len(base) - returned
+    print(f'{days} days: {returned:,} returned, {inactive:,} inactive ({inactive / len(base):.2%})')
 with sqlite3.connect(':memory:') as conn:
     orders.to_sql('retail_orders',conn,index=False)
     check = pd.read_sql((root/'sql'/'segments.sql').read_text(),conn)
